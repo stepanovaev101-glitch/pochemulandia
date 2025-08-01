@@ -1,0 +1,9 @@
+version: "3.9"
+services:
+  bot:
+    build: .
+    container_name: pochemu_bot
+    env_file: .env
+    volumes:
+      - ./logs:/app/logs            # логи наружу
+    restart: unless-stopped 
