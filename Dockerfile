@@ -1,17 +1,36 @@
 FROM python:3.11-slim
+
+# Устанавливаем системные зависимости
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    curl \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Создаем рабочую директорию
 WORKDIR /app
 
-# 1.1 Системные зависимости (mp3-кодеки и т.п.)
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg && \
-    apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# 1.2 Копируем requirements и ставим
+# Копируем файлы зависимостей
 COPY requirements.txt .
+
+# Устанавливаем Python зависимости
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 1.3 Копируем исходники
-COPY . .
+# Копируем код приложения
+COPY pochemulandia_bot.py .
+COPY smart_local_responses.py .
 
-# 1.4 Запуск
-CMD ["python", "pochemulandia_bot_with_db.py"] 
+# Создаем пользователя для безопасности
+RUN useradd --create-home --shell /bin/bash botuser
+RUN chown -R botuser:botuser /app
+USER botuser
+
+# Создаем директорию для логов
+RUN mkdir -p /app/logs
+
+# Открываем порт для веб-интерфейса
+EXPOSE 8080
+
+# Команда запуска
+CMD ["python", "pochemulandia_bot.py"] 
